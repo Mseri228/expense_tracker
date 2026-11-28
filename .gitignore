@@ -1,0 +1,4 @@
+*.csv
+venv/
+__pycache__/
+!sample_expenses.csv
