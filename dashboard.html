@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Spending per category</h1>
+  <canvas id="chart"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    fetch("/spend_per_category")
+      .then(response => response.json())
+      .then(data => {
+        new Chart(document.getElementById("chart"), {
+          type: "bar",
+          data: {
+            labels: data.map(d => d.category),
+            datasets: [{ label: "£", data: data.map(d => d.total) }]
+          }
+        });
+      });
+  </script>
+</body>
+</html>

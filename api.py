@@ -9,4 +9,6 @@ app = FastAPI()
 def spend_per_category():
     rows = get_spend_per_category()
     return [{"category": c, "total": float(t)} for c, t in rows]
-
+@app.get("/")
+def dashboard():
+    return FileResponse("dashboard.html")
