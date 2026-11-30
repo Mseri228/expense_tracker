@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from datetime import date
 from db_write import add_expense
+from fastapi import FastAPI, HTTPException
 
 from db_report import get_spend_per_category
 
@@ -24,6 +25,8 @@ class ExpenseIn(BaseModel):
 
 @app.post("/expenses")
 def create_expense(expense: ExpenseIn):
-    add_expense(expense.expense_date, expense.description,
-                expense.category, expense.amount)
-    return {"status": "created"}
+    ok = add_expense(expense.expense_date, expense.description,
+                     expense.category, expense.amount)
+    if not ok:
+        raise HTTPException(status_code=400, detail="Unknown category")
+    return {"status": "created"}    

@@ -1,42 +1,75 @@
 # Expense Tracker
 
-A small data pipeline built to practise the full backend flow:
-CSV → PostgreSQL → FastAPI → Chart.js dashboard → LLM summary.
-
-All data in `sample_expenses.csv` is dummy data.
+Expense data in PostgreSQL, served by a FastAPI backend, shown on a Chart.js dashboard, with an LLM-written spending summary.
 
 ## Stack
-Python, pandas, PostgreSQL, psycopg 3, FastAPI, Chart.js, Anthropic API
 
-## Files
-- `schema.sql` creates the `expenses` table
-- `load_db.py` loads the CSV into PostgreSQL
-- `queries.sql` holds the SQL queries (total, per category, average, top 5, per month)
-- `db_report.py` gets spend per category from the database
-- `api.py` is the FastAPI app: `/spend_per_category` returns JSON and `/` serves the dashboard
-- `dashboard.html` is a Chart.js bar chart that fetches the API
-- `summary.py` sends the category totals to Claude and prints a short written summary
+Python, PostgreSQL (psycopg 3), pandas, FastAPI, Chart.js, Anthropic API
+
+## Database
+
+Two tables linked by a foreign key:
+
+- `categories` (id, name): one row per category, name is unique
+- `expenses` (id, expense_date, description, category_id, amount): `category_id` references `categories(id)`
+
+`schema.sql` builds both tables from scratch. `migrate*.sql` are the one-off steps that upgraded the original single-table design.
 
 ## Setup
-```bash
-python3 -m venv venv
+
+```
+python -m venv venv
 source venv/bin/activate
-pip install pandas "psycopg[binary]" "fastapi[standard]" anthropic
+pip install "fastapi[standard]" psycopg pandas anthropic
 
 createdb expense_tracker
 psql -d expense_tracker -f schema.sql
 python load_db.py
 ```
 
+`load_db.py` reads `sample_expenses.csv`, fills `categories`, then fills `expenses`. It wipes both tables first, so running it again resets the data.
+
 ## Run
-```bash
-fastapi dev api.py                      # dashboard at http://127.0.0.1:8000/
-export ANTHROPIC_API_KEY="your-key"
-python summary.py                       # LLM summary
+
+```
+fastapi dev api.py
 ```
 
-## What I learned
-- SQL aggregation (`GROUP BY`, `date_trunc`) and `NUMERIC` for money
-- Connecting Python to PostgreSQL with parameterised queries
-- Serving JSON from FastAPI and consuming it with `fetch` in the browser
-- Calling an LLM API from Python and handling the response blocks
+- `http://127.0.0.1:8000/` is the dashboard
+- `http://127.0.0.1:8000/docs` is the interactive API docs
+
+## API
+
+| Method | Path | What it does |
+|--------|------|--------------|
+| GET | `/spend_per_category` | Total spend per category, largest first |
+| POST | `/expenses` | Add an expense |
+
+POST body:
+
+```json
+{
+  "expense_date": "2026-10-30",
+  "description": "pizza",
+  "category": "Eating out",
+  "amount": 15
+}
+```
+
+Returns `{"status": "created"}`. Returns 400 if the category does not exist and 422 if the body is invalid.
+
+## Files
+
+- `api.py`: FastAPI routes
+- `db_report.py`: read queries (spend per category)
+- `db_write.py`: write queries (add an expense)
+- `load_db.py`: loads the CSV into the database
+- `queries.sql`: example SQL queries
+- `summary.py`: asks an LLM to summarise spending
+
+## LLM summary
+
+```
+export ANTHROPIC_API_KEY=your-key
+python summary.py
+```

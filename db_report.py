@@ -2,9 +2,10 @@ import psycopg
 def get_spend_per_category():
    conn = psycopg.connect("dbname=expense_tracker") 
    curr = conn.cursor()
-   curr.execute("""SELECT category, ROUND(SUM(amount), 2) AS total
+   curr.execute("""SELECT categories.name, ROUND(SUM(expenses.amount), 2) AS total
     FROM expenses
-    GROUP BY category
+    JOIN categories on expenses.category_id = categories.id
+    GROUP BY categories.name
     ORDER BY total DESC""")
    rows = curr.fetchall()
    conn.close()
