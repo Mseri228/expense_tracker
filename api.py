@@ -1,11 +1,12 @@
-from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from auth import get_current_user
 from pydantic import BaseModel
 from datetime import date
-from db_write import add_expense
 from fastapi import FastAPI, HTTPException
-
-from db_report import get_spend_per_category
+from db_write import add_expense, create_user
+from db_report import get_spend_per_category, get_password_hash
+from auth import hash_password, verify_password, create_token, get_current_user
+from fastapi import FastAPI, HTTPException, Depends 
 
 app = FastAPI()
 
@@ -24,9 +25,27 @@ class ExpenseIn(BaseModel):
     amount: float
 
 @app.post("/expenses")
-def create_expense(expense: ExpenseIn):
+def create_expense(expense: ExpenseIn, username: str = Depends(get_current_user)):
     ok = add_expense(expense.expense_date, expense.description,
                      expense.category, expense.amount)
     if not ok:
         raise HTTPException(status_code=400, detail="Unknown category")
-    return {"status": "created"}    
+    return {"status": "created"}
+   
+class UserIn(BaseModel):
+    username: str
+    password: str
+
+@app.post("/register")
+def register(user: UserIn):
+    ok = create_user(user.username, hash_password(user.password))
+    if not ok:
+        raise HTTPException(status_code=400, detail="Username taken")
+    return {"status": "registered"}
+
+@app.post("/login")
+def login(user: UserIn):
+    stored = get_password_hash(user.username)
+    if stored is None or not verify_password(user.password, stored):
+        raise HTTPException(status_code=401, detail="Wrong username or password")
+    return {"access_token": create_token(user.username), "token_type": "bearer"}

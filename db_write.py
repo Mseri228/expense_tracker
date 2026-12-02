@@ -7,4 +7,14 @@ def add_expense(expense_date, description, category, amount):
     conn.commit()
     conn.close()
     return inserted > 0 
-    
+
+def create_user(username, password_hash):
+    conn = psycopg.connect("dbname=expense_tracker")
+    curr = conn.cursor()
+    curr.execute("""INSERT INTO users (username, password_hash)
+        VALUES (%s, %s) ON CONFLICT (username) DO NOTHING""",
+        (username, password_hash))
+    inserted = curr.rowcount
+    conn.commit()
+    conn.close()
+    return inserted > 0

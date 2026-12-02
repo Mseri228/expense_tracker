@@ -20,7 +20,7 @@ Two tables linked by a foreign key:
 ```
 python -m venv venv
 source venv/bin/activate
-pip install "fastapi[standard]" psycopg pandas anthropic
+pip install "fastapi[standard]" psycopg pandas anthropic "pwdlib[argon2]" pyjwt
 
 createdb expense_tracker
 psql -d expense_tracker -f schema.sql
@@ -32,8 +32,11 @@ python load_db.py
 ## Run
 
 ```
+export SECRET_KEY=$(openssl rand -hex 32)
 fastapi dev api.py
 ```
+`SECRET_KEY` signs login tokens. Set it in the same terminal before starting the server.
+
 
 - `http://127.0.0.1:8000/` is the dashboard
 - `http://127.0.0.1:8000/docs` is the interactive API docs
@@ -43,7 +46,9 @@ fastapi dev api.py
 | Method | Path | What it does |
 |--------|------|--------------|
 | GET | `/spend_per_category` | Total spend per category, largest first |
-| POST | `/expenses` | Add an expense |
+| POST | `/register` | Create a user (hashed password) |
+| POST | `/login` | Returns an access token (valid 1 hour) |
+| POST | `/expenses` | Add an expense (needs `Authorization: Bearer <token>`) |
 
 POST body:
 
