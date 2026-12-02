@@ -12,6 +12,7 @@ Two tables linked by a foreign key:
 
 - `categories` (id, name): one row per category, name is unique
 - `expenses` (id, expense_date, description, category_id, amount): `category_id` references `categories(id)`
+- `users` (id, username unique, password_hash): login accounts
 
 `schema.sql` builds both tables from scratch. `migrate*.sql` are the one-off steps that upgraded the original single-table design.
 
@@ -50,6 +51,8 @@ fastapi dev api.py
 | POST | `/login` | Returns an access token (valid 1 hour) |
 | POST | `/expenses` | Add an expense (needs `Authorization: Bearer <token>`) |
 
+/expenses returns 401 without a valid token
+
 POST body:
 
 ```json
@@ -71,6 +74,7 @@ Returns `{"status": "created"}`. Returns 400 if the category does not exist and 
 - `load_db.py`: loads the CSV into the database
 - `queries.sql`: example SQL queries
 - `summary.py`: asks an LLM to summarise spending
+- auth.py: password hashing and token creation/checking
 
 ## LLM summary
 
