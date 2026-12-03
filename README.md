@@ -55,6 +55,17 @@ pytest -v
 
 `conftest.py` points the app at `expense_test` and empties its tables before each test.
 
+## Run with Docker
+
+Starts the API and a PostgreSQL database together. No local Python or Postgres needed.
+
+```
+export SECRET_KEY=$(openssl rand -hex 32)
+docker compose up --build
+```
+
+The API is then at `http://127.0.0.1:8000/docs`. Stop it with Ctrl+C. `docker compose down` removes the containers, and `docker compose down -v` also deletes the database.
+
 ## API
 
 | Method | Path | What it does |
@@ -90,6 +101,9 @@ Returns `{"status": "created"}`. Returns 400 if the category does not exist and 
 - `auth.py`: password hashing and token creation/checking
 - `conftest.py`: test setup (test database and the `clean_db` fixture)
 - `test_api.py`: pytest tests for the API
+- `requirements.txt`: Python libraries (used by the Dockerfile)
+- `Dockerfile`: builds the API image
+- `docker-compose.yml`: runs the API and PostgreSQL together
 
 ## LLM summary
 

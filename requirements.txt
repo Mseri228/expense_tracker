@@ -1,0 +1,8 @@
+fastapi[standard]
+psycopg[binary]
+pandas
+anthropic
+pwdlib[argon2]
+pyjwt
+pytest
+httpx
