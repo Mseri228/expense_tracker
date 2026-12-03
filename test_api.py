@@ -20,4 +20,13 @@ def test_login_wrong_password_is_401():
 def test_login_unknown_user_is_401():
     response = client.post("/login", json={"username": "NOBODY", "password": "PISKA123"})
     assert response.status_code == 401
+    
+def test_register_creates_user(clean_db):
+    response = client.post("/register", json={"username": "HUI", "password": "PIP"})
+    assert response.status_code == 200
+    assert response.json() == {"status": "registered"}
 
+def test_register_duplicate_is_400(clean_db):
+    client.post("/register", json={"username": "POP", "password": "POP123"})
+    response = client.post("/register", json={"username": "POP", "password": "POP123"})
+    assert  response.status_code == 400

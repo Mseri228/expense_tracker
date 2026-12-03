@@ -1,6 +1,9 @@
 import psycopg
+import os 
+
+DBNAME = os.environ.get("DB_NAME", "expense_tracker")
 def get_spend_per_category():
-   conn = psycopg.connect("dbname=expense_tracker") 
+   conn = psycopg.connect(f"dbname={DBNAME}")
    curr = conn.cursor()
    curr.execute("""SELECT categories.name, ROUND(SUM(expenses.amount), 2) AS total
     FROM expenses
@@ -12,7 +15,7 @@ def get_spend_per_category():
    return rows
 
 def get_password_hash(username):
-    conn = psycopg.connect("dbname=expense_tracker")
+    conn = psycopg.connect(f"dbname={DBNAME}")
     curr = conn.cursor()
     curr.execute("SELECT password_hash FROM users WHERE username = %s",
                  (username,))
