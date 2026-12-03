@@ -11,6 +11,7 @@ import pytest
 def clean_db():
     conn = psycopg.connect("dbname=expense_test")
     conn.execute("TRUNCATE expenses, users, categories RESTART IDENTITY")
+    conn.execute("INSERT INTO categories (name) VALUES ('Eating out')")
     conn.commit()
     conn.close()
     yield

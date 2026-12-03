@@ -14,7 +14,7 @@ Two tables linked by a foreign key:
 - `expenses` (id, expense_date, description, category_id, amount): `category_id` references `categories(id)`
 - `users` (id, username unique, password_hash): login accounts
 
-`schema.sql` builds both tables from scratch. `migrate*.sql` are the one-off steps that upgraded the original single-table design.
+`schema.sql` builds all three tables from scratch.
 
 ## Setup
 
@@ -41,6 +41,19 @@ fastapi dev api.py
 
 - `http://127.0.0.1:8000/` is the dashboard
 - `http://127.0.0.1:8000/docs` is the interactive API docs
+
+## Tests
+
+Tests run against a separate database, so your real data is never touched.
+
+```
+pip install pytest httpx
+createdb expense_test
+psql expense_test -f schema.sql
+pytest -v
+```
+
+`conftest.py` points the app at `expense_test` and empties its tables before each test.
 
 ## API
 
@@ -69,12 +82,14 @@ Returns `{"status": "created"}`. Returns 400 if the category does not exist and 
 ## Files
 
 - `api.py`: FastAPI routes
-- `db_report.py`: read queries (spend per category)
-- `db_write.py`: write queries (add an expense)
+- `db_report.py`: read queries (spend per category, password lookup)
+- `db_write.py`: write queries (add an expense, create a user)
 - `load_db.py`: loads the CSV into the database
 - `queries.sql`: example SQL queries
 - `summary.py`: asks an LLM to summarise spending
-- auth.py: password hashing and token creation/checking
+- `auth.py`: password hashing and token creation/checking
+- `conftest.py`: test setup (test database and the `clean_db` fixture)
+- `test_api.py`: pytest tests for the API
 
 ## LLM summary
 
