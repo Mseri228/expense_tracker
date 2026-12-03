@@ -1,5 +1,7 @@
 # Expense Tracker
 
+![Tests](https://github.com/Mseri228/expense_tracker/actions/workflows/tests.yml/badge.svg)
+
 Expense data in PostgreSQL, served by a FastAPI backend, shown on a Chart.js dashboard, with an LLM-written spending summary.
 
 ## Stack
