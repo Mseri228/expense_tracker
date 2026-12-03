@@ -10,7 +10,7 @@ Python, PostgreSQL (psycopg 3), pandas, FastAPI, Chart.js, Anthropic API
 
 ## Database
 
-Two tables linked by a foreign key:
+Three tables, with a foreign key between expenses and categories:
 
 - `categories` (id, name): one row per category, name is unique
 - `expenses` (id, expense_date, description, category_id, amount): `category_id` references `categories(id)`
