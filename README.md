@@ -1,6 +1,8 @@
 # Expense Tracker
 
 ![Tests](https://github.com/Mseri228/expense_tracker/actions/workflows/tests.yml/badge.svg)
+**Live demo:** https://expense-tracker-pjfj.onrender.com
+(Free Render plan: the first request after ~15 min idle takes ~50 s to wake up. API docs at `/docs`.)
 
 Expense data in PostgreSQL, served by a FastAPI backend, shown on a Chart.js dashboard, with an LLM-written spending summary.
 
